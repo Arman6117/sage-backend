@@ -4,6 +4,7 @@ import morgan from "morgan";
 import dotenv from "dotenv";
 
 import apiRoutes from "./routes/api";
+import authRoutes from "./routes/auth";
 
 dotenv.config();
 
@@ -11,13 +12,20 @@ const app = express();
 const PORT: number = parseInt(process.env.PORT || "5000", 10);
 
 // --------------- Middleware ---------------
-app.use(cors());
+app.use(
+  cors({
+    origin: process.env.CORS_ORIGIN || "http://localhost:3000",
+    credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization"],
+  }),
+);
 app.use(morgan("dev"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // --------------- Routes ---------------
 app.use("/api", apiRoutes);
+app.use("/api/auth", authRoutes);
 
 // Health-check
 app.get("/", (_req: Request, res: Response) => {
